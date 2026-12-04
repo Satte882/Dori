@@ -1,17 +1,13 @@
-# closer. — Preview 02
+# closer. — Connection Lab 03
 
-Mobile-first Konzeptdemo für erwachsene Paare. 12 Erlebnisse in vier Kategorien, jeweils fünf geführte Schritte, filterbare Bibliothek, Detailansichten, frei wählbare Dauer, Startbestätigung, optionaler Timer, Pause, Überspringen und Abschlussübersicht. Im Zwei-Personen-Modus wählen beide nacheinander auf demselben Gerät; die Oberfläche zeigt nur gemeinsame Wünsche. Das ist keine sichere Mehrbenutzer-Authentifizierung und keine Einwilligung in spätere Handlungen.
+Visueller Paar-Check für Erwachsene. Zwei Personen bewerten nacheinander sechs Dimensionen auf einem Gerät: Nähe, Kommunikation, Abwechslung, Initiative, gemeinsame Zeit und Intimität. Je Dimension werden Ist- und Wunschzustand auf einer Skala von 1–5 erfasst; jede Frage ist freiwillig und kann ausgelassen werden.
 
-## Lokal starten
+Die Auswertung zeigt gemittelte Ist-/Wunschwerte, beidseitige Veränderungswünsche, Unterschiede und Stärken. Die Regeln sind heuristisch, nicht wissenschaftlich validiert; keine Diagnose. Ein gemeinsamer Wunsch liegt vor, wenn beide Wunschwerte mindestens einen Punkt über dem jeweiligen Ist-Wert liegen. Unterschiede: mindestens zwei Punkte Unterschied im Ist- oder Wunschwert oder entgegengesetzte Änderungsrichtung. Keine Rohantworten in der Auswertung; Rückschlüsse aus aggregierten Ergebnissen bleiben möglich.
 
-`index.html` im Browser öffnen. Keine Installation oder Build-Abhängigkeiten.
+## Datenschutz und Technik
 
-## Deployment
+Gemeinsame lokale Sitzung, keine echten Accounts, Synchronisierung oder Datenspeicherung. Rohantworten werden beim Anzeigen des Berichts aus dem Anwendungszustand entfernt; beim Zurücksetzen wird auch der Bericht verworfen. Keine externen Bibliotheken oder Analytics. Hosting-Zugriffslogs möglich. Für echte getrennte Geräte wären Authentifizierung, Zugriffsschutz, Datenminimierung und Löschkonzept erforderlich.
 
-Render Static Site, Branch `main`, Build Command `mkdir -p dist && cp index.html dist/index.html`, Publish Directory `dist`, Auto-Deploy aktiv.
+`index.html` direkt im Browser öffnen; JavaScript für den persönlichen Check nötig. Eine Beispielauswertung ist auch ohne JavaScript sichtbar.
 
-Live: https://closer-demo-t65q.onrender.com
-
-## Grenzen
-
-Keine Konten, Cookies, Analytics, lokale Speicherung, externen Bibliotheken oder Backend-API. Auswahl nur im flüchtigen JavaScript-Arbeitsspeicher. Hosting-Zugriffslogs möglich. Name, Illustrationen und Inhalte sind Produktplatzhalter. Keine therapeutische Beratung. Jeder Schritt ist freiwillig.
+Render: Static Site, Branch main, Build Command `mkdir -p dist && cp index.html dist/index.html`, Publish Directory dist. Live: https://closer-demo-t65q.onrender.com
