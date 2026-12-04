@@ -1,16 +1,17 @@
-# Closer – Konzeptdemo
+# closer. — Preview 02
 
-Eine mobile, interaktive Web-App für erwachsene Paare. Vier beispielhafte Erlebnisse mit jeweils fünf Schritten, beidseitiger Startbestätigung, optionalem Timer, Pause, Überspringen und Abschlussübersicht. Die Inhalte sind bewusst unverbindliche Platzhalter für die Produktdiskussion.
+Mobile-first Konzeptdemo für erwachsene Paare. 12 Erlebnisse in vier Kategorien, jeweils fünf geführte Schritte, filterbare Bibliothek, Detailansichten, frei wählbare Dauer, Startbestätigung, optionaler Timer, Pause, Überspringen und Abschlussübersicht. Im Zwei-Personen-Modus wählen beide nacheinander auf demselben Gerät; die Oberfläche zeigt nur gemeinsame Wünsche. Das ist keine sichere Mehrbenutzer-Authentifizierung und keine Einwilligung in spätere Handlungen.
 
-## Starten
+## Lokal starten
 
-`index.html` lokal im Browser öffnen. Keine Installation oder Build-Schritte notwendig.
+`index.html` im Browser öffnen. Keine Installation oder Build-Abhängigkeiten.
 
-## Veröffentlichen
+## Deployment
 
-- GitHub Pages: Settings → Pages → Deploy from a branch → main → / (root) → Save.
-- Render Static Site: Repository verbinden, Branch `main`, Build Command `echo Ready`, Publish Directory `.`.
+Render Static Site, Branch `main`, Build Command `mkdir -p dist && cp index.html dist/index.html`, Publish Directory `dist`, Auto-Deploy aktiv.
 
-## Datenschutz und Grenzen
+Live: https://closer-demo-t65q.onrender.com
 
-Die Anwendung verwendet keine Konten, Cookies, Analytics, lokale Speicherung, externen Bibliotheken oder Backend-API. Der Hostinganbieter kann technisch bedingte Zugriffslogs führen. Öffentliches Repository und öffentliche Website; keine realen persönlichen oder intimen Daten einstellen. Die Demo ist kein marktreifes Produkt und enthält keine medizinische oder therapeutische Beratung. Die Teilnahme ist jederzeit freiwillig.
+## Grenzen
+
+Keine Konten, Cookies, Analytics, lokale Speicherung, externen Bibliotheken oder Backend-API. Auswahl nur im flüchtigen JavaScript-Arbeitsspeicher. Hosting-Zugriffslogs möglich. Name, Illustrationen und Inhalte sind Produktplatzhalter. Keine therapeutische Beratung. Jeder Schritt ist freiwillig.
