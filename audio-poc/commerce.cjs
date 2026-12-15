@@ -2,8 +2,8 @@
 const crypto=require("node:crypto");
 const {byId}=require("./catalog.cjs");
 const random=()=>crypto.randomBytes(24).toString("hex");
-const accounts=new Map(),sessions=new Map(),orders=new Map();
-// Replace this repository with persistent storage for production.
+const {bucket}=require("./storage.cjs");
+const accounts=bucket("accounts"),sessions=new Map(),orders=bucket("orders");
 const store={
  account:alias=>accounts.get(alias),
  saveAccount:a=>accounts.set(a.alias,a),
@@ -26,8 +26,8 @@ function logout(t){store.revoke(t)}
 // Payment adapter contract: create a provider checkout and verify its completion.
 // Only a verified provider event may call grantPaid. Never trust a client success flag.
 const dummyProvider={name:"dummy",createCheckout:o=>({provider:"dummy",orderId:o.id,simulated:true}),verifyCompletion:(o,event)=>event.type==="demo-confirm"&&o.provider==="dummy"};
-function grantPaid(o){o.status="paid";o.paidAt=Date.now();store.saveOrder(o)}
+function grantPaid(o){store.saveOrder({...o,status:"paid",paidAt:Date.now()})}
 function checkout(alias,product){const item=byId(product);if(!item)throw failure(404,"unknown_product");let o=store.findOrder(alias,product);if(o?.status==="paid")return {owned:true,product};if(!o||o.status!=="pending"){o={id:random(),alias,product,amount:item.price,currency:"EUR",provider:dummyProvider.name,status:"pending",createdAt:Date.now()};store.saveOrder(o)}return {owned:false,order:{id:o.id,product:o.product,amount:o.amount,currency:o.currency,status:o.status},checkout:dummyProvider.createCheckout(o)}}
-function complete(alias,id){const o=store.order(id);if(!o||o.alias!==alias)throw failure(404,"unknown_order");if(o.status==="pending"){if(!dummyProvider.verifyCompletion(o,{type:"demo-confirm"}))throw failure(409,"payment_unverified");grantPaid(o)}if(o.status!=="paid")throw failure(409,"payment_unverified");return {product:o.product,library:store.library(alias),simulated:true}}
+function complete(alias,id){const o=store.order(id);if(!o||o.alias!==alias)throw failure(404,"unknown_order");if(o.status==="pending"){if(!dummyProvider.verifyCompletion(o,{type:"demo-confirm"}))throw failure(409,"payment_unverified");grantPaid(o)}if(store.order(id).status!=="paid")throw failure(409,"payment_unverified");return {product:o.product,library:store.library(alias),simulated:true}}
 function cleanup(){for(const [t,s] of sessions)if(s.expires<Date.now())sessions.delete(t)}
 module.exports={store,login,principal,logout,checkout,complete,cleanup};

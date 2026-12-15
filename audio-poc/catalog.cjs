@@ -1,5 +1,5 @@
 "use strict";
-const items=[
+const items=[require("./duet.cjs"),
   {
     "id": "calm",
     "price": 899,

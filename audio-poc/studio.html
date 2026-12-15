@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#130f19">
+<link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/beta.css"><title>closer. · Studio</title>
+</head>
+<body class="work"><main>
+<header><a href="/" class="brand">closer<i>.</i></a><a href="/app">Erlebnisse</a><a href="/studio">Studio</a><a href="/insights">Insights</a></header>
+<div id="status" role="status"></div>
+<div class="rowflex spread"><h1 id="heading">Studio</h1><span id="save"></span></div>
+<section id="editor" hidden>
+  <div class="rowflex spread">
+    <select aria-label="Vorlage" id="template"><option value="">Vorlage laden …</option></select>
+    <div class="rowflex">
+      <button id="backup">Exportieren</button>
+      <label class="file">Importieren<input type="file" id="restore" accept=".json" hidden></label>
+    </div>
+  </div>
+  <div id="mix"></div>
+  <div id="sound"></div>
+  <details class="box"><summary>Testlink erstellen</summary>
+    <p>Nur freigegebene, neutrale Testinhalte hochladen. Jeder mit dem Link kann eine Session starten. Die Version bleibt getrennt von deinem Entwurf. Nach einem Neustart auf Render kann der Link verfallen.</p>
+    <p>Nur ausgewählte Sprachen werden übertragen. Bei fehlender Übersetzung nutzt die App die erste verfügbare Sprache. Ohne Aufnahme liest die Systemstimme den Text vor. Je nach Gerät kann sie einen externen Dienst nutzen.</p>
+    <div class="rowflex" id="languages"></div>
+    <div class="rowflex"><button id="publish" class="primary">Testversion freigeben</button><a id="open" hidden target="_blank" rel="noopener">Zum Test ↗</a></div>
+    <div id="share"></div>
+  </details>
+</section>
+<section class="box" id="access">
+  <h2>Teamzugang</h2>
+  <p>Zum Freigeben und Auswerten den Schlüssel aus Render eingeben. Er bleibt nur bis zum Verlassen der Seite im Eingabefeld. Entwürfe und Hörproben funktionieren ohne Schlüssel.</p>
+  <div class="rowflex"><input type="password" id="key" autocomplete="off" placeholder="CLOSER_STUDIO_KEY" aria-label="Teamschlüssel"><button id="refresh" class="primary" hidden>Auswertung öffnen</button></div>
+</section>
+<div id="report"></div>
+<footer><span>Entwürfe bleiben im Browser. Sichere sie regelmäßig als Datei. Enthaltene Audios werden mit exportiert.</span><a href="/">Startseite ↗</a></footer>
+</main><script src="/experience.js"></script><script src="/beta.js"></script><script src="/studio.js"></script>
+</body></html>

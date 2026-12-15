@@ -1,46 +1,30 @@
-# closer. — Experience Lab 03 (PWA)
+# closer. · Beta 04
 
-Mehrsprachiger Produktdemonstrator mit öffentlichem Szenariokatalog, Demo-Konten, simuliertem Kauf, persönlicher Bibliothek und synchronisierter rollenbezogener Audiowiedergabe auf zwei Geräten. Ausschließlich neutrale Testinhalte; keine echten Zahlungen, Zahlungsdaten oder Videoangebote.
+[Hörprobe](https://closer-audio-lab.onrender.com/) · [App](https://closer-audio-lab.onrender.com/app) · [Studio](https://closer-audio-lab.onrender.com/studio) · [Insights](https://closer-audio-lab.onrender.com/insights)
 
-## Ablauf
+Mobile Web-App für freiwillige, neutrale Tests mit Erwachsenen. Alle Preise und Käufe sind simuliert. Die statische Demo im Repository-Stamm ist unabhängig.
 
-1. Katalog öffnen, Sprache auswählen, Szenario ansehen.
-2. Demo-Konto mit erfundenem Alias und sechsstelliger Test-PIN erstellen oder anmelden.
-3. Einmaligen Testkauf bestätigen. Das Szenario erscheint in der persönlichen Bibliothek und kann innerhalb derselben Serverinstanz erneut gestartet werden.
-4. Session erstellen; zweite Person tritt ohne eigenen Kauf mittels Session-Code bei. Beide testen Audio, bestätigen freiwillige Teilnahme und Bereitschaft.
-5. Automatische Zeitsteuerung oder Mindestzeit mit beidseitiger Bestätigung. Pause, Fortsetzen und Abbruch sind synchronisiert.
+## Testablauf
 
-## Komponenten
+1. Auf der Startseite Echo abspielen. A und B lassen sich während der 24 Sekunden wechseln. Die sechs vorproduzierten MP3-Dateien enthalten ein eigens erzeugtes instrumentales Duett ohne Sprecher.
+2. Für den Paartest „Zu zweit starten“ wählen, QR-Code erstellen und mit dem zweiten Handy scannen. Alternativ Link teilen oder Code eingeben. Echo und freigegebene Testversionen brauchen kein Konto.
+3. Je Gerät Kopfhörer aufsetzen, Audio prüfen, der Teilnahme zustimmen und Bereitschaft bestätigen. Beide können stoppen. Nach einer Pause müssen beide erneut zustimmen. Browser geöffnet und Gerät entsperrt lassen.
+4. Nach Abschluss kann jede Person sechs Antworten freiwillig übermitteln oder nur lokal kopieren. Pro Rolle und Session ist eine Übermittlung möglich. Bewertungen von 1 bis 5, Wiederholungsabsicht und hypothetische Zahlungsbereitschaft zum Testpreis (bei 0 Euro zur Vergleichsfrage 9 Euro). Keine echten Transaktionen.
+5. Die bisherigen fünf Sprachszenarien im Katalog verwenden einen getrennten Testkauf mit erfundenem Alias und sechsstelliger Test-PIN. Keine echten Zugangsdaten eingeben.
 
-- `catalog.cjs`: Produktmetadaten, serverseitige Beispielpreise in EUR-Cent, neutrale Testansagen für DE/EN/PL, rollenbezogene Texte und Mindestzeiten.
-- `commerce.cjs`: Demo-Authentifizierung, Bestellstatus, Freischaltrechte, Storage-Schnittstelle und Dummy-Payment-Adapter.
-- `server.cjs`: HTTP-API, Zugriffskontrolle, Session-Zustandsautomat.
-- `index.html`: Mehrsprachige Oberfläche, Katalog, Demo-Checkout, Bibliothek, Audio-Player mit Browser-TTS.
+## Studio und Auswertung
 
-## Zahlungsintegration
+- Studio auf Deutsch. Texte pro Rolle und Sprache DE, EN und PL bearbeiten. Schritte einfügen, verschieben oder entfernen. Die Zeiten gelten für alle Sprachen. Lokale Hörprobe mit Stimme, Tempo, Lautstärke und optionalem Hintergrundklang. Eigene Aufnahmen haben Vorrang. Systemstimmen können Text an Plattformdienste übertragen.
+- Ein lokaler Arbeitsentwurf in IndexedDB pro Browser. Vor dem Wechsel exportieren. JSON-Exporte enthalten alle Audiodateien. Nur freigegebene neutrale Inhalte verwenden. Keine Zugangsdaten oder privaten Inhalte in Entwürfe schreiben.
+- Testversionen und Insights benötigen den mindestens 24 Zeichen langen, zufälligen Teamschlüssel aus der Render-Umgebungsvariable `CLOSER_STUDIO_KEY`. Nur im Passwortfeld eingeben. Kein Schlüssel in URL, Export oder Git. Wer den Schlüssel besitzt, kann sämtliche Auswertungen sehen und Versionen freigeben. Für Tester ausschließlich den Testlink teilen.
+- Im Studio Sprachen auswählen, Teamzugang ausfüllen und unter „Testlink erstellen“ freigeben. Maximal 24 Schritte, je 5–180 Sekunden. Pro Audiodatei bis 1 MB, pro Freigabe 6 MB inkl. Base64. Kompatibilität der Audioformate auf beiden Geräten testen. Fehlende Sprache fällt auf die erste freigegebene zurück. Das Studio prüft vor Freigabe die Dauer geladener Clips.
+- Jede Freigabe erzeugt eine eigene Version mit Preis, Modus und Feedbackoption. Über Insights neue Starts sperren oder wieder zulassen. Bestehende Sessions bleiben davon unberührt. Ein Link ist übertragbar und ersetzt keine Identitätsprüfung. Maximal 40 Versionen pro Datenbank.
+- „Ich wäre dabei“ zählt Klicks, erhebt keine E-Mail-Adressen und erstellt keine Warteliste. Die Zählung ist manipulierbar. Keine Messung eindeutiger Personen, Paare oder Conversion. Die Anwendung speichert im Feedback nur Summen und Häufigkeiten pro Version. Kleine Gruppen können Rückschlüsse ermöglichen. Hosting-Zugriffsprotokolle sind möglich. Auswertung als JSON sichern.
 
-Preis und Produkt werden serverseitig bestimmt. Eine Bestellung wird zunächst als pending gespeichert. Nur eine vom Payment-Adapter verifizierte Bestätigung setzt den Status auf paid. Freischaltrechte folgen aus bezahlten Bestellungen. Wiederholte Bestätigungen sind idempotent. Der Dummy-Adapter erlaubt ausschließlich simulierte Zahlungen; sein Bestätigungsendpunkt muss vor einem Produktivstart entfernt/deaktiviert und durch verifizierte Provider-Webhooks ersetzt werden. Ein realer Anbieter benötigt provider-spezifische Checkout-, Webhook-, Erstattungs- und Fehlerbehandlung sowie Zulässigkeitsprüfung. Die Anwendung erhebt keine Zahlungsdaten.
+## Betrieb
 
-## Speicher und Sicherheit
+Node.js 24, keine externen Pakete. Lokal `node audio-poc/server.cjs` starten. Ohne Teamschlüssel bleiben Freigabe und Auswertung gesperrt. `node --test audio-poc/pilot.test.cjs` nutzt eine eigene temporäre SQLite-Datenbank. Die API-Tests prüfen Zugriff, Rollen, Zwei-Personen-Fortsetzung, Testversionen, Feedback, Preisbindung, wiederholte Bestätigung und einen Prozessneustart mit demselben Dateisystem.
 
-Accounts, Bestellungen, Sitzungen und Freischaltrechte liegen in RAM und gehen bei Neustart, neuem Deployment oder Instanzwechsel verloren. Kein Dauerzugriff im Sinne einer produktiven Kaufzusage. PINs werden serverseitig mit Salt und scrypt verarbeitet; Demo-PINs sind keine produktive Authentifizierung. Zufällige Sitzungstokens, Zugriffskontrollen und einfache Rate-Limits sind implementiert. Keine persönlichen Daten verwenden. Für Produktion sind persistente Datenbank, belastbare Authentifizierung, Zugriffsschutz, Transaktions- und Löschkonzept, Sicherheitsprüfung, Datenschutz- und rechtliche Prüfung erforderlich.
+`CLOSER_DB` setzt den SQLite-Pfad, standardmäßig `audio-poc/closer.sqlite`. Einzelinstanz mit einem schreibenden Prozess. Konten (Salt und scrypt-Hash), Testbestellungen, Freigaben, Aufnahmen und Zähler liegen in SQLite. Anmeldetokens und Räume bleiben im RAM, Raumlaufzeit maximal zwei Stunden. Auf dem kostenlosen Render-Dienst gibt es kein dauerhaftes Volume. Bei Instanzwechsel, Ruhezeit oder Deployment können sämtliche Serverdaten verloren gehen. Vor längeren Tests persistenten Speicher und Backup einrichten. Entwürfe und Auswertungen lokal sichern.
 
-## Betrieb und Tests
-
-`node audio-poc/server.cjs` (Node 18+, empfohlen 22). Render Free Web Service in Frankfurt. Keine externen Laufzeitpakete. HTTP-Polling im 700-ms-Intervall; keine samplegenaue Audio-Synchronität. Sprache pro Gerät unabhängig auswählbar. Browser-TTS abhängig von verfügbaren Stimmen, Berechtigungen und Geräteeinstellungen. Browser geöffnet und Gerät entsperrt lassen. Der API-Test simulierte Katalog, Kontoerstellung, Fremdzugriff, Preisvalidierung, Freischaltung, Wiederholungskauf, Session-Zugang und unterschiedliche Rollensprachen. Keine realen Geräte- oder Zahlungstests. Beispielpreise sind keine Preisempfehlung.
-
-Live: https://closer-audio-lab.onrender.com/
-
-## Experience Lab 03
-
-- Installierbare PWA mit Manifest, 192/512-Pixel-Icons, iOS-Home-Screen-Metadaten und Service Worker. Network-first; keine sensiblen Inhalte im Cache, keine Offline-Synchronisation. Installation und Web Speech API auf realen Android-/iOS-Geräten noch prüfen.
-- Fünf neutrale Tests, darunter zwei längere, lokalisierte Beispiele (Ruhe & Nähe / Spielerisch). Die eigentlichen redaktionellen Inhalte liegen noch nicht in freigegebener Form vor. Keine expliziten Inhalte im öffentlichen Repository.
-- Einladungs-QR (lokal generiert, keine externe QR-API), teilbarer Link und Code-Fallback. QR-Matrix für den Live-Link gegen unabhängige Referenzbibliothek verglichen.
-- Pro Gerät: Stimme aus verfügbaren Systemstimmen, Lautstärke, Sprechtempo, optionaler synthetischer Hintergrundklang, reduzierte Ansicht, Haptik und Screen Wake Lock sofern unterstützt. Einstellungen lokal gespeichert. Keine Premium-KI-Stimmen oder externen TTS-Dienste integriert. System-Sprachausgabe kann abhängig von Plattform und Stimme einen Remote-Dienst verwenden.
-- Gemeinsames Schritttempo und zwei Ablaufmodi. Beide Personen müssen Audiotest und freiwillige Teilnahme bestätigen. Bei Audiofehler, Hintergrundwechsel oder fehlendem Heartbeat wird versucht zu pausieren; keine garantierte Wiedergabe im Hintergrund oder auf gesperrtem Bildschirm.
-- Individuelles Feedback (Mehrwert, Bedienung, Audio, Timing, Wiederholung, hypothetische Zahlungsbereitschaft) lokal kopierbar bzw. als Text exportierbar. Keine zentrale Sammlung, keine Namen oder intimen Freitexte, keine echte Kaufmessung. 9 EUR ist eine Testannahme.
-- API-/Zustandsautomatentests mit Mock-Transport: Kaufrechte, fremde Bestellungen, serverseitige Preise, verschiedene Sprachen, Zeitfaktor, Pause/Fortsetzen/Abbruch, Verbindungsverlust. Kein realer Zwei-Geräte-Test. Keine Produktionsfreigabe.
-
-## Dateien
-
-`pwa.cjs`: Manifest, PNG-Icons, Service Worker. `experience.js`: Audio-/Darstellungseinstellungen, QR-Code, Sharing, Installationshilfe, Feedback. `catalog.cjs`: serverseitige Szenarien und Beispielpreise. `commerce.cjs`: Demo-Zahlungsadapter und flüchtige Datenhaltung.
+Die PWA verwendet einen Network-first-Service-Worker ohne Sessioncache. Serverseitige Schrittsteuerung mit 700-ms-Polling und automatischer Pause bei ausbleibendem Kontakt. Vorab dekodierte Clips orientieren sich an der verbleibenden Schrittzeit. Keine samplegenaue Kopplung, keine garantierte Wiedergabe im Hintergrund. Vor einer öffentlichen Kampagne reale Mobilgeräte, Rechte, Datenschutz, Zugangsschutz und Löschkonzept prüfen. Keine echten Zahlungen und keine Produktivfreigabe.
