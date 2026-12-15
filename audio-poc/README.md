@@ -9,7 +9,7 @@ Mobile Web-App für freiwillige, neutrale Tests mit Erwachsenen. Alle Preise und
 1. Auf der Startseite Echo abspielen. A und B lassen sich während der 24 Sekunden wechseln. Die sechs vorproduzierten MP3-Dateien enthalten ein eigens erzeugtes instrumentales Duett ohne Sprecher.
 2. Für den Paartest „Zu zweit starten“ wählen, QR-Code erstellen und mit dem zweiten Handy scannen. Alternativ Link teilen oder Code eingeben. Echo und freigegebene Testversionen brauchen kein Konto.
 3. Je Gerät Kopfhörer aufsetzen, Audio prüfen, der Teilnahme zustimmen und Bereitschaft bestätigen. Beide können stoppen. Nach einer Pause müssen beide erneut zustimmen. Browser geöffnet und Gerät entsperrt lassen.
-4. Nach Abschluss kann jede Person sechs Antworten freiwillig übermitteln oder nur lokal kopieren. Pro Rolle und Session ist eine Übermittlung möglich. Bewertungen von 1 bis 5, Wiederholungsabsicht und hypothetische Zahlungsbereitschaft zum Testpreis (bei 0 Euro zur Vergleichsfrage 9 Euro). Keine echten Transaktionen.
+4. Nach Abschluss kann jede Person fünf oder sechs Antworten freiwillig übermitteln oder nur lokal kopieren. Pro Rolle und Session ist eine Übermittlung möglich. Bewertungen von 1 bis 5, Wiederholungsabsicht und nur bei einem positiven Testpreis die hypothetische Zahlungsbereitschaft. Nach Abbruch ist stattdessen ein freiwilliger Grund auswählbar. Keine echten Transaktionen.
 5. Die bisherigen fünf Sprachszenarien im Katalog verwenden einen getrennten Testkauf mit erfundenem Alias und sechsstelliger Test-PIN. Keine echten Zugangsdaten eingeben.
 
 ## Studio und Auswertung
@@ -19,7 +19,11 @@ Mobile Web-App für freiwillige, neutrale Tests mit Erwachsenen. Alle Preise und
 - Testversionen und Insights benötigen den mindestens 24 Zeichen langen, zufälligen Teamschlüssel aus der Render-Umgebungsvariable `CLOSER_STUDIO_KEY`. Nur im Passwortfeld eingeben. Kein Schlüssel in URL, Export oder Git. Wer den Schlüssel besitzt, kann sämtliche Auswertungen sehen und Versionen freigeben. Für Tester ausschließlich den Testlink teilen.
 - Im Studio Sprachen auswählen, Teamzugang ausfüllen und unter „Testlink erstellen“ freigeben. Maximal 24 Schritte, je 5–180 Sekunden. Pro Audiodatei bis 1 MB, pro Freigabe 6 MB inkl. Base64. Kompatibilität der Audioformate auf beiden Geräten testen. Fehlende Sprache fällt auf die erste freigegebene zurück. Das Studio prüft vor Freigabe die Dauer geladener Clips.
 - Jede Freigabe erzeugt eine eigene Version mit Preis, Modus und Feedbackoption. Über Insights neue Starts sperren oder wieder zulassen. Bestehende Sessions bleiben davon unberührt. Ein Link ist übertragbar und ersetzt keine Identitätsprüfung. Maximal 40 Versionen pro Datenbank.
-- „Ich wäre dabei“ zählt Klicks, erhebt keine E-Mail-Adressen und erstellt keine Warteliste. Die Zählung ist manipulierbar. Keine Messung eindeutiger Personen, Paare oder Conversion. Die Anwendung speichert im Feedback nur Summen und Häufigkeiten pro Version. Kleine Gruppen können Rückschlüsse ermöglichen. Hosting-Zugriffsprotokolle sind möglich. Auswertung als JSON sichern.
+- „Ich wäre dabei“ zählt Klicks, erhebt keine E-Mail-Adressen und erstellt keine Warteliste. Die Zählung ist manipulierbar. Keine Messung eindeutiger Personen, Paare oder Conversion. Die Anwendung speichert im Feedback nur Summen und Häufigkeiten pro Version. Freiwillige Abbruchmeldungen werden getrennt gezählt. Kleine Gruppen können Rückschlüsse ermöglichen. Hosting-Zugriffsprotokolle sind möglich. Auswertung als JSON sichern.
+
+## Wiederherstellung einzelner Testversionen
+
+Direkt nach der Freigabe und nach den Tests in Insights „Version sichern“ wählen. Diese verschlüsselte JSON-Datei enthält Inhalte, ID und Auswertungsstand der gewählten Version. „Version wiederherstellen“ benötigt denselben Teamschlüssel und funktioniert nur für fehlende Versionen. Anschließend den Link aktivieren. Vorhandene Ergebnisse werden nicht überschrieben. Das Archiv enthält weder Demo-Konten noch andere Testversionen oder den allgemeinen Interessenzähler. Der normale Auswertungsexport und die Entwürfe sind unverschlüsselt und getrennt aufzubewahren.
 
 ## Betrieb
 

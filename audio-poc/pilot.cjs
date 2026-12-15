@@ -47,15 +47,52 @@ function summary(x,l){
   return {id:x.id,title:x[l].title,description:x[l].description,price:x.price,mode:x.mode,
     lang:l,steps:x.seconds.length,seconds:x.seconds.reduce((a,b)=>a+b,0),feedback:x.feedback};
 }
-function metrics(key){return stats.get(key)||{interest:0,n:0,value:0,ease:0,sound:0,timing:0,repeat:[0,0,0],pay:[0,0,0]}}
+const reasons=["audio","connection","timing","unclear","other"];
+function metrics(key){
+  return {interest:0,n:0,value:0,ease:0,sound:0,timing:0,repeat:[0,0,0],pay:[0,0,0],
+    exits:Object.fromEntries(reasons.map(k=>[k,0])),...stats.get(key)};
+}
+// An authenticated archive can recreate a lost link. Never overwrite an existing version.
+function archiveKey(){
+  return crypto.createHash("sha256").update("closer/archive/v1/"+process.env.CLOSER_STUDIO_KEY).digest();
+}
+function archive(id){
+  const item=studies.get(id);
+  if(!item)fail(404,"unavailable");
+  const nonce=crypto.randomBytes(12);
+  const c=crypto.createCipheriv("aes-256-gcm",archiveKey(),nonce);
+  const body=Buffer.concat([c.update(JSON.stringify({item,counts:metrics(id)}),"utf8"),c.final()]);
+  return {v:1,copy:Buffer.concat([nonce,c.getAuthTag(),body]).toString("base64")};
+}
+function restore(d){
+  let x;
+  try{
+    if(d.v!==1||typeof d.copy!=="string")throw Error();
+    const raw=Buffer.from(d.copy,"base64");
+    const c=crypto.createDecipheriv("aes-256-gcm",archiveKey(),raw.subarray(0,12));
+    c.setAuthTag(raw.subarray(12,28));
+    x=JSON.parse(Buffer.concat([c.update(raw.subarray(28)),c.final()]).toString("utf8"));
+  }catch{fail(400,"invalid_archive")}
+  if(studies.get(x.item.id)||stats.get(x.item.id)||studies.size>=40)fail(409,"conflict");
+  const item={...validate(x.item),id:x.item.id,created:x.item.created,active:false};
+  studies.set(item.id,item);stats.set(item.id,x.counts);
+  return summary(item);
+}
 function feedback(r,role,d){
-  if(r.phase!=="finished"||r.item.feedback===false||r.roles[role].sent)fail(409,"unavailable");
-  const s={...metrics(r.scenario)};
+  if(r.item.feedback===false||r.roles[role].sent)fail(409,"unavailable");
+  const s=metrics(r.scenario);
+  if(r.phase==="stopped"){
+    if(!reasons.includes(d.reason))fail(409,"invalid_reason");
+    s.exits={...s.exits,[d.reason]:s.exits[d.reason]+1};
+    stats.set(r.scenario,s);r.roles[role].sent=true;
+    return {ok:true};
+  }
+  if(r.phase!=="finished")fail(409,"unavailable");
   for(const k of ["value","ease","sound","timing"]){
     if(![1,2,3,4,5].includes(d[k]))fail(400,"invalid_feedback");
     s[k]+=d[k];
   }
-  for(const k of ["repeat","pay"]){
+  for(const k of r.item.price?["repeat","pay"]:["repeat"]){
     const i=["yes","maybe","no"].indexOf(d[k]);
     if(i<0)fail(400,"invalid_feedback");
     s[k]=s[k].slice();s[k][i]++;
@@ -74,6 +111,8 @@ function route(p,d){
     return summary(x,d.lang);
   }
   admin(d.key);
+  if(p==="/api/archive")return archive(d.id);
+  if(p==="/api/restore")return restore(d);
   if(p==="/api/publish"){
     if(studies.size>=40)fail(409,"capacity");
     const x={...validate(d.project),id:id(),active:true,created:Date.now()};

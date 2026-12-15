@@ -55,6 +55,10 @@ test("Echo is account-free. Partner tracks, pause, dual resume and stop are isol
   assert.equal((await act(a,"resume",2)).phase,"running");
   assert.equal((await act(b,"stop",0)).phase,"stopped");
   await api("feedback",{code,token:a.token},409);
+  await api("feedback",{code,token:a.token,reason:"audio"});
+  await api("feedback",{code,token:a.token,reason:"audio"},409);
+  const echo=(await api("insights",{},200,true)).items.find(x=>x.id==="duet");
+  assert.equal(echo.metrics.exits.audio,1);assert.equal(echo.metrics.n,0);
 });
 test("restricted study, per-role clips, feedback validation and version switch",async()=>{
   const project={mode:"auto",price:799,seconds:[5],de:{title:"Test",description:"Probe",A:["Eins"],B:["Zwei"]},feedback:true,clips:{deA0:"data:audio/mpeg;base64,"+fs.readFileSync(path.join(__dirname,"audio/A0.mp3")).toString("base64")}};
@@ -95,4 +99,19 @@ test("demo checkout and SQLite restoration after process restart",async()=>{
   assert.deepEqual((await api("login",d)).library,["calm"]);
   const report=await api("insights",{},200,true);
   assert.equal(report.items[0].metrics.n,2);assert.equal(report.items[0].active,false);
+});
+
+test("restore lost study without overwriting existing results",async()=>{
+  const x=(await api("insights",{},200,true)).items[0];
+  const snapshot=await api("archive",{id:x.id},200,true);
+  await api("restore",snapshot,409,true);
+  await api("restore",{...snapshot,copy:snapshot.copy.slice(10)},400,true);
+  await stop();
+  fs.renameSync(path.join(tmp,"db"),path.join(tmp,"old"));
+  await start();
+  await api("restore",snapshot,200,true);
+  await api("test",{id:x.id},404);
+  await api("switch",{id:x.id,active:true},200,true);
+  assert.equal((await api("test",{id:x.id})).id,x.id);
+  assert.deepEqual((await api("insights",{},200,true)).items[0].metrics,x.metrics);
 });

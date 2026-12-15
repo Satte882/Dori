@@ -10,7 +10,7 @@ let project,lang="de",step=0,db,timer,epoch=0,templates;
 async function api(path,body={}){
   if(!$("key").value.trim())throw Error("Bitte zuerst den Teamschlüssel unten eingeben.");
   const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-Closer-Key":$("key").value.trim()},body:JSON.stringify(body)});
-  if(!res.ok)throw Error(({403:"Teamschlüssel prüfen.",413:"Projekt zu groß. Bitte kürzere Aufnahmen verwenden.",429:"Zu viele Versuche. Bitte eine Minute warten.",503:"Teamzugang noch nicht eingerichtet."})[res.status]||"Bitte Titel, Beschreibung, Zeit und beide Spuren für alle gewählten Sprachen prüfen.");
+  if(!res.ok)throw Error(({409:"Version bereits vorhanden oder Speicher voll. Es wurde nichts überschrieben.",403:"Teamschlüssel prüfen.",413:"Projekt zu groß. Bitte kürzere Aufnahmen verwenden.",429:"Zu viele Versuche. Bitte eine Minute warten.",503:"Teamzugang noch nicht eingerichtet."})[res.status]||"Bitte Titel, Beschreibung, Zeit und beide Spuren für alle gewählten Sprachen prüfen.");
   return res.json();
 }
 function download(data,name){
@@ -99,7 +99,7 @@ function draw(){
       <label>Ablauf<select id="mode"><option value="confirm">Beide bestätigen</option><option value="auto" ${project.mode==="auto"?"selected":""}>Automatisch</option></select></label>
       <label>Testpreis in €<input type="number" step=".01" min="0" max="99.99" id="price" value="${project.price/100}"></label></div>
       <label>Beschreibung<input id="description" maxlength="240" value="${esc(x.description)}"></label>
-      <label><input id="feedback" type="checkbox" ${project.feedback?"checked":""}> Freiwillige Auswertung nach Abschluss anbieten</label>
+      <label><input id="feedback" type="checkbox" ${project.feedback?"checked":""}> Freiwilliges Feedback nach Abschluss oder Abbruch anbieten</label>
     </div>
     <div class="timeline">${project.seconds.map((s,i)=>`<button data-step="${i}" class="${step===i?"on":""}"><span>${String(i+1).padStart(2,"0")}</span><small>${s} s</small></button>`).join("")}</div>
     <div class="box">
@@ -251,21 +251,37 @@ document.addEventListener("click",ev=>{
 });
 function result(x){
   const m=x.metrics;
+  const labels={audio:"Ton",connection:"Verbindung",timing:"Tempo",unclear:"Ablauf",other:"Sonstiges"};
+  const exits=Object.entries(m.exits).filter(([,n])=>n).map(([k,n])=>labels[k]+" "+n).join(" · ");
   const score=(k,title)=>`<div class="rowflex spread"><span>${title}</span><b>${(m[k]/m.n).toFixed(1)} / 5</b></div><div class="meter"><i style="width:${20*m[k]/m.n}%"></i></div>`;
   const count=(k,title)=>`<p>${title} · Ja ${m[k][0]} / Unsicher ${m[k][1]} / Nein ${m[k][2]}</p>`;
   return `<article class="box"><div class="rowflex spread"><h2>${esc(x.title)}</h2><span class="stamp">${m.n} Antworten</span></div>
     ${x.created?`<p>${new Date(x.created).toLocaleString("de-DE")} · ${x.active?"Aktiv":"Gesperrt"} · ${money(x.price)} · ${x.steps} Schritte</p>
-    <button data-switch="${x.id}" data-next="${!x.active}">${x.active?"Neue Starts sperren":"Wieder öffnen"}</button>${x.active?linkBox(x.id):""}`:""}
+    <button data-switch="${x.id}" data-next="${!x.active}">${x.active?"Neue Starts sperren":"Wieder öffnen"}</button> <button data-archive="${x.id}">Version sichern</button>${x.active?linkBox(x.id):""}`:""}
+    ${exits?`<p class="tint">Gemeldete Abbruchgründe · ${exits}</p>`:""}
     ${m.n?`<div class="duo"><div>${score("value","Mehrwert")}${score("ease","Bedienung")}</div><div>${score("sound","Audio")}${score("timing","Timing")}</div></div>
-    ${count("repeat","Erneut nutzen")}${count("pay","Würde "+money(x.price||900)+" zahlen")}`:"<p>Noch kein Feedback.</p>"}</article>`;
+    ${count("repeat","Erneut nutzen")}${x.price?count("pay","Würde "+money(x.price)+" zahlen"):""}`:"<p>Noch kein Feedback nach Abschluss.</p>"}</article>`;
 }
 async function report(){
   const data=await api("insights");
   const totals=data.items.reduce((s,x)=>s+x.metrics.n,0);
   $("report").innerHTML=`<div class="trio"><div class="box">Interesse · Klicks<br><b class="num">${data.interest}</b></div><div class="box">Einzelfeedbacks<br><b class="num">${totals}</b></div><div class="box">Aktive Testlinks<br><b class="num">${data.items.filter(x=>x.active).length}</b></div></div>
     <p>Freiwillige Einzelantworten nach Abschluss. Keine Paarzahlen, eindeutigen Besucher oder tatsächlichen Käufe. Interesse und Feedback sind unabhängig. Auf dem Testserver können die Daten bei Neustart verloren gehen.</p>
-    <button id="export">Auswertung sichern</button>${data.items.map(result).join("")}`;
+    <button id="export">Auswertung sichern</button> <label class="file">Version wiederherstellen<input hidden id="recover" type="file" accept=".json"></label>
+    <p>„Version sichern“ enthält den Testlink, die Inhalte und den aktuellen Stand der Auswertung, verschlüsselt mit dem Teamschlüssel. Nach Datenverlust lässt sich eine fehlende Version mit demselben Schlüssel wiederherstellen. Der Link bleibt zunächst gesperrt.</p>${data.items.map(result).join("")}`;
   $("export").onclick=()=>download(data,"closer-insights");
+  document.querySelectorAll("[data-archive]").forEach(b=>b.onclick=async()=>{
+    try{download(await api("archive",{id:b.dataset.archive}),"closer-backup-"+b.dataset.archive.slice(0,8))}catch(e){err(e)}
+  });
+  $("recover").onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      if(f.size>9200000)throw Error("Archiv zu groß.");
+      const {copy,v}=JSON.parse(await f.text());
+      if(!copy||v!==1)throw Error("Bitte eine gesicherte Version auswählen.");
+      await api("restore",{copy,v});await report();notify("Wiederhergestellt. Den Link bei Bedarf erneut öffnen.");
+    }catch(e){err(e)}finally{e.target.value=""}
+  };
   document.querySelectorAll("[data-switch]").forEach(b=>b.onclick=async()=>{
     try{await api("switch",{id:b.dataset.switch,active:b.dataset.next==="true"});await report()}catch(e){err(e)}
   });

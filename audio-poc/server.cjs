@@ -57,12 +57,12 @@ if(req.method==="GET"&&/^\/audio\/[AB][012]\.mp3$/.test(p)){
 if(req.method==="GET"&&p==="/api/templates")return json(res,200,catalog.items.filter(x=>x.id!=="duet"));
 if(req.method==="GET"&&p==="/health")return json(res,200,{ok:true,version:"4"});
 if(req.method==="GET"&&p==="/api/catalog")return json(res,200,{items:catalog.list(url.searchParams.get("lang"))});
-if(req.method!=="POST"||!["/api/test","/api/publish","/api/switch","/api/insights","/api/feedback","/api/tracks","/api/interest","/api/create","/api/join","/api/state","/api/action","/api/register","/api/login","/api/logout","/api/library","/api/checkout","/api/confirm"].includes(p))return json(res,404,{error:"Nicht gefunden"});
+if(req.method!=="POST"||!["/api/archive","/api/restore","/api/test","/api/publish","/api/switch","/api/insights","/api/feedback","/api/tracks","/api/interest","/api/create","/api/join","/api/state","/api/action","/api/register","/api/login","/api/logout","/api/library","/api/checkout","/api/confirm"].includes(p))return json(res,404,{error:"Nicht gefunden"});
 if(!rate(req))return json(res,429,{error:"Zu viele Anfragen"});
 if(!/^application\/json\b/i.test(req.headers["content-type"]||""))return json(res,415,{error:"json_required"});
-if(p==="/api/publish")pilot.admin(req.headers["x-closer-key"]);
-const d=await body(req,p==="/api/publish"?6500000:4096),now=Date.now();if(!d||typeof d!=="object")return json(res,400,{error:"Ungültige Eingabe"});
-if(["/api/test","/api/publish","/api/switch","/api/insights","/api/interest"].includes(p)){
+if(p==="/api/publish"||p==="/api/restore")pilot.admin(req.headers["x-closer-key"]);
+const d=await body(req,p==="/api/publish"?6500000:p==="/api/restore"?9200000:4096),now=Date.now();if(!d||typeof d!=="object")return json(res,400,{error:"Ungültige Eingabe"});
+if(["/api/archive","/api/restore","/api/test","/api/publish","/api/switch","/api/insights","/api/interest"].includes(p)){
   if(p!=="/api/test"&&!authRate(req))return json(res,429,{error:"rate_limit"});
   return json(res,200,pilot.route(p,{...d,key:req.headers["x-closer-key"]}));
 }

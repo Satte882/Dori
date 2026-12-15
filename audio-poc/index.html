@@ -62,17 +62,30 @@ $("code").hidden=actionButton("copy").hidden=!lobby;
 $("consent").disabled=s.ready;
 $("partner").hidden=done;
 if(s.lang!==lang)$("stitle").textContent+=" · "+s.lang.toUpperCase();
+if(done)actionButton("exit").textContent=alias?t(54):t(0);
 if(lobby&&s.scenario==="duet"){
   $("lobby").querySelector("p").textContent=tr("Prüfe, ob du über Kopfhörer einen Klang hörst. A tippt zuerst, B antwortet. Zum Schluss spielt ihr zusammen.","Check your headphones for sound. A taps first, B answers. Finish together.","Sprawdź dźwięk w słuchawkach. A zaczyna, B odpowiada. Na końcu gracie razem.");
 }
 const settings=$("ux-settings");if(settings)settings.hidden=s.ready||audioPending;actionButton("ready").disabled=!audioOK||audioPending||!$("consent").checked||s.ready||stale;actionButton("ready").textContent=s.ready?t(41):t(40);
 if(live){$("step").textContent=t(74)+" "+s.step+" / "+s.total;$("phase").textContent=t(s.phase==="paused"?56:55);$("progress").style.width=s.step/s.total*100+"%";let sec=Math.ceil(s.remaining/1000);$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("prompt").textContent=s.prompt;$("hint").textContent=t(s.mode==="confirm"?59:60);actionButton("next").hidden=s.mode!=="confirm"||s.phase!=="running";actionButton("next").disabled=s.ready||stale;actionButton("next").textContent=t(s.ready?47:46);actionButton("pause").hidden=s.phase!=="running";actionButton("resume").hidden=s.phase!=="paused";actionButton("resume").disabled=!s.partner||stale||s.ready;actionButton("resume").textContent=s.ready?t(41):t(50);
 if(s.phase==="paused")$("hint").textContent=tr("Beide müssen erneut bestätigen.","Both must confirm again.","Obie osoby muszą ponownie potwierdzić.");actionButton("replay").disabled=s.phase!=="running"||stale;let k=s.code+":"+s.step+":"+s.version;if(s.phase==="running"&&!document.hidden&&!stale&&!localHalt&&audioOK&&lastSpoken!==k){lastSpoken=k;UX.haptic();readStep()}if(s.phase==="paused"){silence();lastSpoken="";localHalt=false}}
-if(done){silence();$("endTitle").textContent=t(s.phase==="finished"?52:53);stopPolling();if(!$("feedback").children.length){
+if(done){silence();$("endTitle").textContent=t(s.phase==="finished"?52:53);stopPolling();if(!s.feedback){$("feedback").hidden=true;return}
+if(!$("feedback").children.length){
+ if(s.phase==="stopped"){
+   const options=[
+    ["audio",tr("Probleme mit dem Ton","Audio issue","Problem z dźwiękiem")],
+    ["connection",tr("Verbindung unterbrochen","Connection issue","Problem z połączeniem")],
+    ["timing",tr("Tempo unpassend","Timing","Tempo")],
+    ["unclear",tr("Ablauf unklar","Unclear instructions","Niejasne instrukcje")],
+    ["other",tr("Anderer Grund","Other reason","Inny powód")]
+   ];
+   $("feedback").innerHTML='<p>'+tr("Was hat dich gestört? Freiwillig, nur der gewählte Grund wird gezählt.","What got in the way? Optional. Only your selected reason is counted.","Co przeszkodziło? Dobrowolnie. Zliczamy tylko wybrany powód.")+'</p><select aria-label="'+xt("feedback")+'" data-feedback="reason"><option value="">'+xt("choose")+'</option>'+options.map(([k,label])=>'<option value="'+k+'">'+label+'</option>').join("")+'</select>'+button(tr("Grund übermitteln","Send reason","Wyślij powód"),"send");
+   return;
+ }
  $("feedback").innerHTML=UX.feedback(lang);
  const pay=document.querySelector('[data-feedback="pay"]');
- pay.parentNode.firstChild.nodeValue=tr("Würdest du dafür "+money(s.price||900)+" zahlen?","Would you pay "+money(s.price||900)+" for this?","Czy zapłacisz za to "+money(s.price||900)+"?")+' ';
- if(s.feedback&&s.phase==="finished")$("feedback").insertAdjacentHTML("beforeend",'<p class="small">'+tr("Freiwillig. Nur die sechs Antworten fließen als Summen in die Auswertung dieser Version ein. Keine Namen. 1 = niedrig, 5 = hoch.","Optional. Only totals for the six answers are kept per version. No names. 1 = low, 5 = high.","Dobrowolnie. Zapisujemy tylko sumy sześciu odpowiedzi dla tej wersji, bez imion. 1 = nisko, 5 = wysoko.")+'</p>'+button(tr("Antworten übermitteln","Submit responses","Wyślij odpowiedzi"),"send"));
+ if(!s.price)pay.parentNode.remove();else pay.parentNode.firstChild.nodeValue=tr("Würdest du dafür "+money(s.price)+" zahlen?","Would you pay "+money(s.price)+" for this?","Czy zapłacisz za to "+money(s.price)+"?")+' ';
+ if(s.feedback&&s.phase==="finished")$("feedback").insertAdjacentHTML("beforeend",'<p class="small">'+tr("Freiwillig. Nur die gewählten Antworten fließen als Summen in die Auswertung dieser Version ein. Keine Namen. 1 = niedrig, 5 = hoch.","Optional. Only totals for your answers are kept per version. No names. 1 = low, 5 = high.","Dobrowolnie. Zapisujemy tylko sumy odpowiedzi dla tej wersji, bez imion. 1 = nisko, 5 = wysoko.")+'</p>'+button(tr("Antworten übermitteln","Submit responses","Wyślij odpowiedzi"),"send"));
 }}}
 async function roomStart(kind){const d=kind==="create"?{accountToken,scenario:selected,mode:$("mode").value,pace:Number($("pace").value),lang}:{code:$("joinCode").value.trim().toUpperCase(),lang};const r=await post(kind,d);roomToken=r.token;roomCode=r.state.code;state=r.state;tracks=[];audioOK=false;audioPending=false;localHalt=false;lastSpoken="";stale=false;show("session");stopPolling();loop=setInterval(poll,700)}
 async function poll(){if(network||busy||document.hidden||!roomToken||page!=="session")return;network=true;try{const r=await post("state",{code:roomCode,token:roomToken,lang});if(page!=="session"||!state||r.state.code!==roomCode||busy||document.hidden)return;stale=false;if(r.state.version>=state.version){state=r.state;renderSession()}}catch(ex){stale=true;silence();if(ex.status===404){stopPolling();state.phase="stopped";msg(t(72))}renderSession()}finally{network=false}}
@@ -89,7 +102,7 @@ if(a==="send"){
     answers[entry.dataset.feedback]=Number(entry.value)||entry.value;
   }
   await post("feedback",{...answers,code:roomCode,token:roomToken});
-  actionButton("send").disabled=true;
+  document.querySelectorAll("[data-feedback]").forEach(b=>b.disabled=true);actionButton("send").disabled=true;
   actionButton("send").textContent=tr("Danke ✓","Thank you ✓","Dziękujemy ✓");return;
 }
 if(a==="audio"){
